@@ -17,5 +17,5 @@ _issues/
 Thumbs.db
 desktop.ini
 
-# docs/（持久工作文档：规格书/交接工单，仅本地）
+# docs/（已撤销：2026-12-15 残留文档并入 _docs/，持久工作文档统一归 _docs/；保留防御性排除）
 docs/
