@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 580" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif">
+  <title>Knative 缩容到零与唤醒：VirtualService 路由在 Activator 与真实 Pod 间切换</title>
+  <desc>无流量时 Knative Pod 缩容到 0；请求到达时 VirtualService 指向 Activator 接住请求并唤醒 Pod，冷启动约 2 到 3 秒；Pod Ready 后路由改指真实 Pod；空闲窗口默认 300 秒到期后再缩回 0，形成循环。</desc>
+
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#607d8b"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="1200" height="580" fill="#ffffff"/>
+
+  <text x="24" y="36" font-size="20" font-weight="bold" fill="#1b5e20">Knative 0 → 1 → 0：谁在缩 0 时接住请求</text>
+  <text x="24" y="58" font-size="11" fill="#616161">数据来源：020-云原生运维 121 §7.4~7.5 · 2026-12-15 · Knative Serving 1.15 + net-istio</text>
+
+  <!-- ① 缩容到 0 -->
+  <rect x="40" y="130" width="220" height="130" rx="6" fill="#eceff1" stroke="#607d8b" stroke-width="1.5"/>
+  <text x="150" y="162" font-size="13" font-weight="bold" fill="#37474f" text-anchor="middle">① 缩容到 0</text>
+  <text x="150" y="190" font-size="11.5" fill="#37474f" text-anchor="middle">无流量 → Pod 消失</text>
+  <text x="150" y="214" font-size="11.5" fill="#37474f" text-anchor="middle">minScale=0 省资源</text>
+  <text x="150" y="242" font-size="11" fill="#546e7a" text-anchor="middle">Service 与 Revision 仍在</text>
+
+  <line x1="264" y1="195" x2="300" y2="195" stroke="#607d8b" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- ② Activator -->
+  <rect x="304" y="130" width="270" height="130" rx="6" fill="#ffcc80" stroke="#e65100" stroke-width="2.5"/>
+  <text x="439" y="162" font-size="14" font-weight="bold" fill="#7f3f00" text-anchor="middle">② Activator 接住请求 ★</text>
+  <text x="439" y="190" font-size="11.5" fill="#7f3f00" text-anchor="middle">VirtualService 暂时指向 Activator</text>
+  <text x="439" y="214" font-size="11.5" fill="#7f3f00" text-anchor="middle">唤醒 Pod（冷启动 2~3 秒）</text>
+  <text x="439" y="242" font-size="11" fill="#7f3f00" text-anchor="middle">Pod Ready 后路由改指真实 Pod</text>
+
+  <line x1="578" y1="195" x2="614" y2="195" stroke="#607d8b" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- ③ Pod Running -->
+  <rect x="618" y="130" width="250" height="130" rx="6" fill="#c8e6c9" stroke="#2e7d32" stroke-width="1.5"/>
+  <text x="743" y="162" font-size="13" font-weight="bold" fill="#123314" text-anchor="middle">③ Pod Running</text>
+  <text x="743" y="190" font-size="11.5" fill="#123314" text-anchor="middle">Revision 镜像启动</text>
+  <text x="743" y="214" font-size="11.5" fill="#123314" text-anchor="middle">queue-proxy + 业务容器</text>
+  <text x="743" y="242" font-size="11" fill="#2e5230" text-anchor="middle">Istio 直通真实 Pod</text>
+
+  <line x1="872" y1="195" x2="908" y2="195" stroke="#607d8b" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- ④ 空闲缩回 -->
+  <rect x="912" y="130" width="248" height="130" rx="6" fill="#fff9c4" stroke="#f9a825" stroke-width="1.5"/>
+  <text x="1036" y="162" font-size="13" font-weight="bold" fill="#5d4700" text-anchor="middle">④ 空闲窗口到期</text>
+  <text x="1036" y="190" font-size="11.5" fill="#5d4700" text-anchor="middle">默认 300s（可设 window）</text>
+  <text x="1036" y="214" font-size="11.5" fill="#5d4700" text-anchor="middle">KPA 按并发数扩缩</text>
+  <text x="1036" y="242" font-size="11" fill="#8d6e00" text-anchor="middle">无请求 → 再次缩回 0</text>
+
+  <!-- 回边 -->
+  <path d="M 1036 264 L 1036 318 L 150 318 L 150 268" fill="none" stroke="#607d8b" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="600" y="344" font-size="11.5" fill="#37474f" text-anchor="middle">循环：缩 0 → 请求唤醒 → 空闲窗口到期 → 再缩 0</text>
+
+  <!-- 底部两卡 -->
+  <rect x="40" y="372" width="540" height="112" rx="6" fill="#ffffff" stroke="#cfd8dc" stroke-width="1"/>
+  <text x="60" y="400" font-size="13" font-weight="bold" fill="#37474f">Serving 对象模型</text>
+  <text x="60" y="428" font-size="11.5" fill="#37474f">Service → Configuration → Revision（不可变快照）</text>
+  <text x="60" y="452" font-size="11.5" fill="#37474f">→ Route / traffic 百分比流量切分（灰度同 Istio 思路）</text>
+  <text x="60" y="474" font-size="11" fill="#616161">KPA 在控制面直接改路由，比 HPA 等指标聚合更快</text>
+
+  <rect x="620" y="372" width="540" height="112" rx="6" fill="#ffffff" stroke="#cfd8dc" stroke-width="1"/>
+  <text x="640" y="400" font-size="13" font-weight="bold" fill="#37474f">与 Istio 的关系（net-istio）</text>
+  <text x="640" y="428" font-size="11.5" fill="#37474f">每个 Knative Service 自动生成 VirtualService + Gateway</text>
+  <text x="640" y="452" font-size="11.5" fill="#37474f">114 学的权重路由、Header 灰度直接复用</text>
+  <text x="640" y="474" font-size="11" fill="#616161">所以学习顺序：Istio（111~116）在 Knative（121）之前</text>
+
+  <!-- 结论 -->
+  <rect x="40" y="510" width="1120" height="46" rx="6" fill="#fff3e0" stroke="#e65100" stroke-width="1.5"/>
+  <text x="60" y="539" font-size="12.5" fill="#5d4037">一眼判断：Pod 会消失不是故障——看 ksvc 的 READY 状态与标签 serving.knative.dev/service=hello；首次请求慢是冷启动。</text>
+</svg>

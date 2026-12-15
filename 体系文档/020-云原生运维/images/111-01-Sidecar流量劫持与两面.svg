@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 560" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif">
+  <title>Sidecar 流量劫持：入站 15006 与出站 15001，istiod 经 xDS 下发配置</title>
+  <desc>外部请求进入 Pod 后由 iptables 重定向到 Envoy 15006，按路由转交业务容器；业务容器出站请求经 15001 由 Envoy 按 xDS 规则发往目标 Pod。istiod 控制面通过 xDS 下发配置与签发证书。业务容器零改造、无感知。</desc>
+
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#607d8b"/>
+    </marker>
+    <marker id="arrowOrange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#e65100"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="1200" height="560" fill="#ffffff"/>
+
+  <text x="24" y="36" font-size="20" font-weight="bold" fill="#1b5e20">Sidecar 流量劫持：入站 15006 · 出站 15001 · istiod 经 xDS 下发</text>
+  <text x="24" y="58" font-size="11" fill="#616161">数据来源：020-云原生运维 111 §1.4 / 112 §2.2 · 2026-12-15 · Istio 1.24</text>
+
+  <!-- 控制面 -->
+  <rect x="420" y="76" width="320" height="62" rx="6" fill="#ffcc80" stroke="#e65100" stroke-width="2.5"/>
+  <text x="580" y="102" font-size="13" font-weight="bold" fill="#7f3f00" text-anchor="middle">istiod 控制面 ★</text>
+  <text x="580" y="124" font-size="11" fill="#7f3f00" text-anchor="middle">把 YAML 翻译为 xDS 配置并下发 · 签发证书</text>
+
+  <line x1="470" y1="138" x2="410" y2="186" stroke="#e65100" stroke-width="2" marker-end="url(#arrowOrange)"/>
+  <text x="474" y="166" font-size="10" fill="#616161">xDS：LDS/RDS/CDS/EDS/SDS</text>
+
+  <!-- Pod 容器 -->
+  <rect x="200" y="172" width="780" height="300" rx="10" fill="#fafafa" stroke="#bdbdbd" stroke-width="1.5"/>
+  <text x="220" y="196" font-size="13" font-weight="bold" fill="#37474f">Pod（注入 sidecar 后）</text>
+  <text x="960" y="196" font-size="11" fill="#616161" text-anchor="end">2/2 容器：业务 + istio-proxy</text>
+
+  <!-- 外部调用方 -->
+  <rect x="20" y="214" width="140" height="60" rx="30" fill="#eceff1" stroke="#607d8b" stroke-width="2"/>
+  <text x="90" y="240" font-size="13" font-weight="bold" fill="#37474f" text-anchor="middle">外部调用方</text>
+  <text x="90" y="260" font-size="11" fill="#37474f" text-anchor="middle">外部 / 南北向</text>
+
+  <line x1="164" y1="250" x2="224" y2="250" stroke="#607d8b" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- Envoy -->
+  <rect x="230" y="200" width="320" height="196" rx="6" fill="#ffcc80" stroke="#e65100" stroke-width="2.5"/>
+  <text x="250" y="230" font-size="14" font-weight="bold" fill="#7f3f00">Envoy sidecar ★</text>
+  <text x="250" y="258" font-size="11.5" fill="#7f3f00">入站 15006：接外部请求 → 转交业务容器</text>
+  <text x="250" y="282" font-size="11.5" fill="#7f3f00">出站 15001：接业务请求 → 按路由发目标</text>
+  <text x="250" y="308" font-size="11.5" fill="#7f3f00">iptables 四链劫持 · mTLS · 指标/日志</text>
+  <text x="250" y="334" font-size="11.5" fill="#7f3f00">xDS 规则来自 istiod（见 112）</text>
+  <text x="250" y="368" font-size="11" fill="#7f3f00">业务容器无感；排错看 proxy-status / routes</text>
+
+  <!-- 业务容器 -->
+  <rect x="620" y="200" width="300" height="196" rx="6" fill="#c8e6c9" stroke="#2e7d32" stroke-width="1.5"/>
+  <text x="770" y="230" font-size="14" font-weight="bold" fill="#123314" text-anchor="middle">业务容器（Nginx :80）</text>
+  <text x="770" y="260" font-size="11.5" fill="#123314" text-anchor="middle">零改造、无感知</text>
+  <text x="770" y="284" font-size="11.5" fill="#123314" text-anchor="middle">只正常监听 80 端口</text>
+  <text x="770" y="308" font-size="11.5" fill="#123314" text-anchor="middle">不知道流量经过 sidecar</text>
+  <text x="770" y="336" font-size="11" fill="#2e5230" text-anchor="middle">15001 / 15006 不是业务配置</text>
+
+  <!-- 入站与转交 -->
+  <line x1="550" y1="248" x2="614" y2="248" stroke="#607d8b" stroke-width="2" marker-end="url(#arrow)"/>
+  <!-- 出站交 Envoy -->
+  <line x1="620" y1="336" x2="556" y2="336" stroke="#607d8b" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- 目标服务 -->
+  <rect x="1020" y="214" width="156" height="60" rx="30" fill="#eceff1" stroke="#607d8b" stroke-width="2"/>
+  <text x="1098" y="240" font-size="13" font-weight="bold" fill="#37474f" text-anchor="middle">目标服务 Pod</text>
+  <text x="1098" y="260" font-size="11" fill="#37474f" text-anchor="middle">集群内 / 东西向</text>
+
+  <!-- 出站路径：Envoy 底部绕到目标 -->
+  <path d="M 390 396 L 390 440 L 1100 440 L 1100 280" fill="none" stroke="#607d8b" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="640" y="458" font-size="11" fill="#37474f">出站：Envoy 按 xDS 路由发往目标 Pod（业务代码只发普通请求）</text>
+
+  <!-- 结论 -->
+  <rect x="200" y="492" width="780" height="46" rx="6" fill="#fff3e0" stroke="#e65100" stroke-width="1.5"/>
+  <text x="220" y="520" font-size="12.5" fill="#5d4037">核心：流量先进 sidecar，规则在 Envoy 生效——业务镜像与 Nginx 配置零改动，排错先查 proxy-status。</text>
+</svg>

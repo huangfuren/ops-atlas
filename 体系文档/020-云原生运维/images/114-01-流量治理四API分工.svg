@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 600" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif">
+  <title>流量治理四 API 分工：Gateway 开门、VirtualService 路由、DestinationRule 目标策略、ServiceEntry 外部纳管</title>
+  <desc>入口流量由 Gateway 监听开门，经 VirtualService 按权重、Header、超时重试、故障注入、镜像规则路由到 DestinationRule 定义的 v1/v2 子集；ServiceEntry 把集群外服务注册进网格参与统一治理。</desc>
+
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#607d8b"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="1200" height="600" fill="#ffffff"/>
+
+  <text x="24" y="36" font-size="20" font-weight="bold" fill="#0d47a1">流量治理四 API 分工：开门 → 路由 → 目标策略 → 外部纳管</text>
+  <text x="24" y="58" font-size="11" fill="#616161">数据来源：020-云原生运维 114 §4.1~4.5 · 2026-12-15 · Istio 1.24</text>
+
+  <!-- Gateway -->
+  <rect x="40" y="200" width="210" height="130" rx="6" fill="#bbdefb" stroke="#1565c0" stroke-width="1.5"/>
+  <text x="145" y="230" font-size="14" font-weight="bold" fill="#0d2f5c" text-anchor="middle">Gateway</text>
+  <text x="145" y="258" font-size="11.5" fill="#0d2f5c" text-anchor="middle">入口监听：端口 / 证书 / host</text>
+  <text x="145" y="282" font-size="11.5" fill="#0d2f5c" text-anchor="middle">只管「开门」，不管路由</text>
+  <text x="145" y="310" font-size="11" fill="#1565c0" text-anchor="middle">类比 Nginx server{}</text>
+
+  <line x1="254" y1="265" x2="300" y2="265" stroke="#607d8b" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- VirtualService -->
+  <rect x="304" y="180" width="280" height="170" rx="6" fill="#bbdefb" stroke="#1565c0" stroke-width="1.5"/>
+  <text x="444" y="210" font-size="14" font-weight="bold" fill="#0d2f5c" text-anchor="middle">VirtualService</text>
+  <text x="444" y="238" font-size="11.5" fill="#0d2f5c" text-anchor="middle">权重灰度 / Header 匹配</text>
+  <text x="444" y="262" font-size="11.5" fill="#0d2f5c" text-anchor="middle">超时 · 重试 · 故障注入 · 镜像</text>
+  <text x="444" y="286" font-size="11.5" fill="#0d2f5c" text-anchor="middle">规则按顺序评估，先命中先生效</text>
+  <text x="444" y="314" font-size="11" fill="#1565c0" text-anchor="middle">类比 Nginx location + upstream</text>
+
+  <line x1="588" y1="265" x2="634" y2="265" stroke="#607d8b" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- DestinationRule -->
+  <rect x="638" y="180" width="270" height="170" rx="6" fill="#bbdefb" stroke="#1565c0" stroke-width="1.5"/>
+  <text x="773" y="210" font-size="14" font-weight="bold" fill="#0d2f5c" text-anchor="middle">DestinationRule</text>
+  <text x="773" y="238" font-size="11.5" fill="#0d2f5c" text-anchor="middle">子集 v1 / v2 · 负载均衡</text>
+  <text x="773" y="262" font-size="11.5" fill="#0d2f5c" text-anchor="middle">连接池 · 异常点剔除（熔断）</text>
+  <text x="773" y="286" font-size="11.5" fill="#0d2f5c" text-anchor="middle">到达目标后的策略</text>
+  <text x="773" y="314" font-size="11" fill="#1565c0" text-anchor="middle">类比 Nginx upstream 组</text>
+
+  <!-- 子集 v1/v2 -->
+  <line x1="912" y1="230" x2="948" y2="210" stroke="#607d8b" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="912" y1="300" x2="948" y2="320" stroke="#607d8b" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <rect x="952" y="166" width="200" height="84" rx="6" fill="#c8e6c9" stroke="#2e7d32" stroke-width="1.5"/>
+  <text x="1052" y="198" font-size="13" font-weight="bold" fill="#123314" text-anchor="middle">subset v1</text>
+  <text x="1052" y="222" font-size="11" fill="#123314" text-anchor="middle">标签 version=v1</text>
+
+  <rect x="952" y="282" width="200" height="84" rx="6" fill="#c8e6c9" stroke="#2e7d32" stroke-width="1.5"/>
+  <text x="1052" y="314" font-size="13" font-weight="bold" fill="#123314" text-anchor="middle">subset v2</text>
+  <text x="1052" y="338" font-size="11" fill="#123314" text-anchor="middle">标签 version=v2</text>
+
+  <!-- ServiceEntry -->
+  <rect x="304" y="420" width="280" height="92" rx="6" fill="#fff9c4" stroke="#f9a825" stroke-width="1.5"/>
+  <text x="444" y="450" font-size="14" font-weight="bold" fill="#5d4700" text-anchor="middle">ServiceEntry</text>
+  <text x="444" y="476" font-size="11.5" fill="#5d4700" text-anchor="middle">把集群外服务注册进网格</text>
+  <text x="444" y="498" font-size="11" fill="#8d6e00" text-anchor="middle">参与统一路由、重试与出口管控</text>
+
+  <line x1="444" y1="414" x2="444" y2="360" stroke="#607d8b" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#arrow)"/>
+  <text x="458" y="392" font-size="10" fill="#616161">外部服务纳入 VirtualService 路由</text>
+
+  <!-- 结论 -->
+  <rect x="40" y="534" width="1120" height="48" rx="6" fill="#fff3e0" stroke="#e65100" stroke-width="1.5"/>
+  <text x="60" y="563" font-size="12.5" fill="#5d4037">排查顺序：istioctl analyze 静态检查 → proxy-status 看 SYNCED → proxy-config routes 看路由；灰度回滚改权重即可，秒级生效不动 Pod。</text>
+</svg>

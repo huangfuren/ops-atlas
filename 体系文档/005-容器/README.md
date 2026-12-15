@@ -38,7 +38,9 @@
 | 私有镜像仓库与分发（registry/Harbor） | 「CICD」123 |
 | cgroup 与 namespace 的内核原理 | 「Linux」文档集 112；容器场景实验见 [115-Docker网络与隔离底层](110-Docker/115-Docker网络与隔离底层.md) |
 | Docker Swarm | 不写——生态已收敛到 K8s |
-| 服务网格（Istio）、Operator 开发 | 建议单独成文 |
+| 服务网格（Istio） | 已独立成板块：[020 云原生运维](../020-云原生运维/README.md) 110-服务网格 |
+| 云原生交付（Knative / Tekton / ArgoCD 实操） | 已独立成板块：[020 云原生运维](../020-云原生运维/README.md) 120-云原生交付 |
+| Operator 开发 | 建议单独成文 |
 | K8s 安全加固专题 | 建议单独成文 |
 
 ## 目录
